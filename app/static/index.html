@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soft Sensors Studio — Laboratório Interativo PMC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js e Plotly.js para gráficos interativos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.29.1.min.js"></script>
+</head>
+<body>
+  <!-- Header Superior -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Soft Sensors Studio</h1>
+          <p class="subtitle">Laboratório Interativo de Sensores Virtuais (PMC) — Testes em Alta Densidade & Escala Dupla (pol / cm)</p>
+        </div>
+      </div>
+      
+      <div class="header-status">
+        <span class="status-indicator online"></span>
+        <span class="status-text">Backend Ativo (127.0.0.1:8000)</span>
+      </div>
+    </div>
+    
+    <!-- Abas Principais -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="tab-ldr">
+        <span class="tab-badge">Ex. 1</span>
+        Sensor Óptico LDR (pol / cm & 1000 amostras)
+      </button>
+      <button class="nav-tab" data-tab="tab-motores">
+        <span class="tab-badge">Ex. 2</span>
+        Soft Sensors Motores (Zoom & Linhas Interativas)
+      </button>
+      <button class="nav-tab" data-tab="tab-relatorio">
+        <span class="tab-badge">Doc</span>
+        Relatório Técnico & Metodologia
+      </button>
+    </nav>
+  </header>
+
+  <!-- Container Principal -->
+  <main class="main-container">
+
+    <!-- ========================================================== -->
+    <!-- ABA 1: EXERCÍCIO 1 - LDRs (POLEGADAS E CENTÍMETROS) -->
+    <!-- ========================================================== -->
+    <section id="tab-ldr" class="tab-pane active">
+      <div class="pane-grid">
+        <!-- Barra Lateral LDR -->
+        <aside class="sidebar-card">
+          <div class="card-header">
+            <h3>Hiperparâmetros do SV</h3>
+            <span class="badge">Rede PMC</span>
+          </div>
+
+          <form id="form-ldr">
+            <div class="form-group">
+              <div class="slider-label">
+                <label for="ldr-neurons">Neurônios na Camada Oculta</label>
+                <span id="ldr-neurons-val" class="slider-val">4</span>
+              </div>
+              <input type="range" id="ldr-neurons" min="1" max="15" value="4" step="1">
+              <span class="hint">Princípio da Parcimônia: 4 neurônios minimizam o BIC.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="ldr-activation">Função de Ativação</label>
+              <select id="ldr-activation">
+                <option value="tanh" selected>Tangente Hiperbólica (tanh)</option>
+                <option value="relu">ReLU (Rectified Linear)</option>
+                <option value="logistic">Logística (Sigmoide)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ldr-solver">Otimizador</label>
+              <select id="ldr-solver">
+                <option value="lbfgs" selected>L-BFGS (Quase-Newtoniano exato)</option>
+                <option value="adam">Adam (Gradiente Estocástico)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div class="slider-label">
+                <label for="ldr-epochs">Épocas de Treinamento (max_iter)</label>
+                <span id="ldr-epochs-val" class="slider-val">4000</span>
+              </div>
+              <input type="range" id="ldr-epochs" min="200" max="10000" value="4000" step="200">
+              <span class="hint">Iterações máximas do otimizador para convergência dos pesos.</span>
+            </div>
+
+            <div class="form-group">
+              <label>Unidade de Exibição Principal</label>
+              <div class="unit-toggle">
+                <label class="radio-label">
+                  <input type="radio" name="ldr-unit" value="both" checked> Ambas (pol / cm)
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="ldr-unit" value="in"> Polegadas (in)
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="ldr-unit" value="cm"> Centímetros (cm)
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Particionamento Experimental</label>
+              <div class="split-pills">
+                <span class="pill train">Treino: 70% (46)</span>
+                <span class="pill val">Val: 15% (10)</span>
+                <span class="pill test">Teste: 15% (11)</span>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-train-ldr" class="btn btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              Treinar & Recalcular SV
+            </button>
+          </form>
+
+          <hr class="divider">
+
+          <!-- Simulador de Medição em Tempo Real -->
+          <div class="simulator-box">
+            <h4>Simulador Físico do Sensor</h4>
+            <p class="desc">Ajuste as tensões $v_1$ e $v_2$ para ver a posição em polegadas e centímetros:</p>
+
+            <div class="form-group">
+              <div class="slider-label">
+                <span>Tensão $v_1$ (Volts)</span>
+                <span id="sim-v1-val" class="slider-val">2.50 V</span>
+              </div>
+              <input type="range" id="sim-v1" min="0.001" max="6.680" value="2.500" step="0.05">
+            </div>
+
+            <div class="form-group">
+              <div class="slider-label">
+                <span>Tensão $v_2$ (Volts)</span>
+                <span id="sim-v2-val" class="slider-val">4.20 V</span>
+              </div>
+              <input type="range" id="sim-v2" min="0.069" max="4.452" value="4.200" step="0.05">
+            </div>
+
+            <div class="gauge-display">
+              <div class="gauge-label">Posição Estimada pelo Sensor Virtual</div>
+              <div class="gauge-value" id="sim-y-out-in">-- in</div>
+              <div class="gauge-subvalue" id="sim-y-out-cm">(-- cm)</div>
+              <div class="gauge-track">
+                <div class="gauge-bar" id="sim-gauge-bar" style="width: 50%;"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Área Principal LDR -->
+        <div class="content-area">
+          <!-- KPIs -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">RMSE Treino (70%)</span>
+              <span class="kpi-value highlight-blue" id="kpi-ldr-rmse-tr">--</span>
+              <span class="kpi-sub" id="kpi-ldr-rmse-tr-cm">-- cm</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">RMSE Validação (15%)</span>
+              <span class="kpi-value highlight-orange" id="kpi-ldr-rmse-val">--</span>
+              <span class="kpi-sub" id="kpi-ldr-rmse-val-cm">-- cm</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">RMSE Teste (15%)</span>
+              <span class="kpi-value highlight-green" id="kpi-ldr-rmse-te">--</span>
+              <span class="kpi-sub" id="kpi-ldr-rmse-te-cm">-- cm</span>
+            </div>
+            <div class="kpi-card robust-card">
+              <span class="kpi-label">Teste Robusto (1000 Amostras)</span>
+              <span class="kpi-value highlight-cyan" id="kpi-ldr-rmse-rob">--</span>
+              <span class="kpi-sub" id="kpi-ldr-rmse-rob-cm">-- cm | R²: --</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Parâmetros (Parcimônia)</span>
+              <span class="kpi-value" id="kpi-ldr-params">--</span>
+              <span class="kpi-sub">Complexidade da Rede</span>
+            </div>
+          </div>
+
+          <!-- Telemetria de Treinamento e Recursos Computacionais (LDR) -->
+          <div class="telemetry-card">
+            <div class="card-header">
+              <div>
+                <h4>Telemetria de Treinamento & Consumo de Recursos (LDR)</h4>
+                <span class="badge-sub">Benchmark computacional: tempo decorrido, carga de processamento e memória RAM</span>
+              </div>
+              <span id="ldr-telemetry-status" class="badge-chip badge-converged">Convergido</span>
+            </div>
+            <div class="telemetry-grid">
+              <div class="telemetry-item">
+                <span class="tel-icon">⏱️</span>
+                <div class="tel-info">
+                  <span class="tel-label">Tempo de Treinamento</span>
+                  <span class="tel-val highlight-blue" id="ldr-tel-time">-- s</span>
+                  <span class="tel-sub" id="ldr-tel-time-ms">-- ms decorridos</span>
+                </div>
+              </div>
+              <div class="telemetry-item">
+                <span class="tel-icon">💻</span>
+                <div class="tel-info">
+                  <span class="tel-label">Tempo de CPU (Processo)</span>
+                  <span class="tel-val" id="ldr-tel-cpu">-- s</span>
+                  <span class="tel-sub" id="ldr-tel-cpu-pct">Carga de processador</span>
+                </div>
+              </div>
+              <div class="telemetry-item">
+                <span class="tel-icon">🧠</span>
+                <div class="tel-info">
+                  <span class="tel-label">Pico de Memória RAM</span>
+                  <span class="tel-val highlight-cyan" id="ldr-tel-ram">-- MB</span>
+                  <span class="tel-sub" id="ldr-tel-rss">RSS do processo: -- MB</span>
+                </div>
+              </div>
+              <div class="telemetry-item">
+                <span class="tel-icon">🔄</span>
+                <div class="tel-info">
+                  <span class="tel-label">Épocas Executadas</span>
+                  <span class="tel-val highlight-green" id="ldr-tel-epochs">-- / --</span>
+                  <span class="tel-sub" id="ldr-tel-speed">-- épocas/s</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel Avançado de Acurácia & Diagnóstico de Erro LDR -->
+          <div class="detailed-metrics-card">
+            <div class="card-header">
+              <div>
+                <h4>Métricas Detalhadas de Acurácia & Erro Médio (LDR)</h4>
+                <span class="badge-sub">Diagnóstico completo de resíduos, tolerância metrológica e parcimônia</span>
+              </div>
+              <div class="dataset-toggle-group">
+                <button type="button" class="btn-submode active" id="btn-ldr-diag-test">Teste (15% — 10 am.)</button>
+                <button type="button" class="btn-submode" id="btn-ldr-diag-robust">Teste Robusto (1000 am.)</button>
+              </div>
+            </div>
+
+            <div class="metrics-deck-grid">
+              <div class="metric-deck-card">
+                <span class="metric-deck-title">Erro Médio Absoluto (MAE)</span>
+                <span class="metric-deck-val" id="ldr-diag-mae">--</span>
+                <span class="metric-deck-sub" id="ldr-diag-mae-sub">Média dos desvios |y - ŷ|</span>
+              </div>
+              <div class="metric-deck-card">
+                <span class="metric-deck-title">Erro Máximo (E_max)</span>
+                <span class="metric-deck-val highlight-orange" id="ldr-diag-maxerr">--</span>
+                <span class="metric-deck-sub" id="ldr-diag-maxerr-sub">Pior desvio pontual</span>
+              </div>
+              <div class="metric-deck-card">
+                <span class="metric-deck-title">Viés Médio (MBE)</span>
+                <span class="metric-deck-val" id="ldr-diag-mbe">--</span>
+                <span class="metric-deck-sub" id="ldr-diag-mbe-sub">Tendência sistemática (0 = ideal)</span>
+              </div>
+              <div class="metric-deck-card">
+                <span class="metric-deck-title">Desvio Padrão do Erro (σ_e)</span>
+                <span class="metric-deck-val" id="ldr-diag-stde">--</span>
+                <span class="metric-deck-sub" id="ldr-diag-stde-sub">Dispersão dos resíduos</span>
+              </div>
+              <div class="metric-deck-card">
+                <span class="metric-deck-title">R² Ajustado</span>
+                <span class="metric-deck-val highlight-green" id="ldr-diag-r2adj">--</span>
+                <span class="metric-deck-sub">Penalizado p/ complexidade</span>
+              </div>
+              <div class="metric-deck-card">
+                <span class="metric-deck-title">NRMSE (%)</span>
+                <span class="metric-deck-val" id="ldr-diag-nrmse">--%</span>
+                <span class="metric-deck-sub">Normalizado p/ fundo de escala</span>
+              </div>
+              <div class="metric-deck-card">
+                <span class="metric-deck-title">sMAPE (%)</span>
+                <span class="metric-deck-val" id="ldr-diag-smape">--%</span>
+                <span class="metric-deck-sub">Erro percentual simétrico</span>
+              </div>
+              <div class="metric-deck-card highlight-box">
+                <span class="metric-deck-title">Acurácia (±2% da Faixa)</span>
+                <span class="metric-deck-val highlight-cyan" id="ldr-diag-acc2">--%</span>
+                <span class="metric-deck-sub">Tolerância estrita</span>
+              </div>
+              <div class="metric-deck-card highlight-box">
+                <span class="metric-deck-title">Acurácia (±5% da Faixa)</span>
+                <span class="metric-deck-val highlight-green" id="ldr-diag-acc5">--%</span>
+                <span class="metric-deck-sub">Padrão industrial de conformidade</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grade de Gráficos -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <h4>Aderência: Posição Real vs Estimada</h4>
+                <span class="badge-sub">Escala Dupla: Polegadas e Centímetros</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-ldr-scatter"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <h4>Curva da Parcimônia (Erro vs Neurônios)</h4>
+                <span class="badge-sub">Validação (15%) em pol e cm</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-ldr-parsimony"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card full-width">
+              <div class="chart-header">
+                <h4>Superfície 3D Interativa do Sensor Virtual: $y = f(v_1, v_2)$</h4>
+                <span class="badge-sub">Gire, amplie e explore as amostras reais com coordenadas em pol e cm</span>
+              </div>
+              <div class="chart-container plotly-container" id="plotly-ldr-surface"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABA 2: EXERCÍCIO 2 - MOTORES (PLOTLY ZOOM E TOGGLE DE LINHAS) -->
+    <!-- ========================================================== -->
+    <section id="tab-motores" class="tab-pane">
+      <div class="pane-grid">
+        <!-- Sidebar Motores -->
+        <aside class="sidebar-card">
+          <div class="card-header">
+            <h3>Parâmetros dos Motores</h3>
+            <span class="badge">1199 Amostras</span>
+          </div>
+
+          <form id="form-motores">
+            <div class="form-group">
+              <label for="mot-h1">Neurônios Camada 1</label>
+              <input type="number" id="mot-h1" min="16" max="128" value="48" step="8">
+            </div>
+
+            <div class="form-group">
+              <label for="mot-h2">Neurônios Camada 2</label>
+              <input type="number" id="mot-h2" min="8" max="64" value="24" step="8">
+            </div>
+
+            <div class="form-group">
+              <label for="mot-lr">Taxa de Aprendizado (Adam)</label>
+              <select id="mot-lr">
+                <option value="0.001">0.001 (Mais lenta)</option>
+                <option value="0.005" selected>0.005 (Padrão)</option>
+                <option value="0.01">0.01 (Mais agressiva)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div class="slider-label">
+                <label for="mot-epochs">Épocas de Treinamento (max_iter)</label>
+                <span id="mot-epochs-val" class="slider-val">2500</span>
+              </div>
+              <input type="range" id="mot-epochs" min="500" max="8000" value="2500" step="250">
+              <span class="hint">Iterações de ajuste com Adam aplicadas aos 3 regressores.</span>
+            </div>
+
+            <div class="form-group">
+              <label>Particionamento</label>
+              <div class="split-pills">
+                <span class="pill train">Treino: 70% (839)</span>
+                <span class="pill val">Val: 15% (180)</span>
+                <span class="pill test">Teste: 15% (180)</span>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-train-mot" class="btn btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+              </svg>
+              Reexecutar Comparação
+            </button>
+          </form>
+
+          <hr class="divider">
+
+          <!-- Simulador de Motor -->
+          <div class="simulator-box">
+            <h4>Simulador do Motor</h4>
+            <p class="desc">Ajuste injeção e rotação para ver as estimativas de Torque e NOE:</p>
+
+            <div class="form-group">
+              <div class="slider-label">
+                <span>Fuel Rate (FR)</span>
+                <span id="sim-fr-val" class="slider-val">150.0</span>
+              </div>
+              <input type="range" id="sim-fr" min="0.6" max="314.0" value="150.0" step="1.0">
+            </div>
+
+            <div class="form-group">
+              <div class="slider-label">
+                <span>Speed (RPM)</span>
+                <span id="sim-spd-val" class="slider-val">1200 RPM</span>
+              </div>
+              <input type="range" id="sim-spd" min="576.2" max="1801.8" value="1200.0" step="10.0">
+            </div>
+
+            <div class="motor-predictions">
+              <div class="pred-row">
+                <span class="pred-title">Torque (Nm):</span>
+                <span class="pred-val conj" id="sim-torq-conj">-- (Conj)</span>
+                <span class="pred-val sep" id="sim-torq-sep">-- (Sep)</span>
+              </div>
+              <div class="pred-row">
+                <span class="pred-title">NOE (ppm):</span>
+                <span class="pred-val conj" id="sim-noe-conj">-- (Conj)</span>
+                <span class="pred-val sep" id="sim-noe-sep">-- (Sep)</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Conteúdo Principal Motores -->
+        <div class="content-area">
+          <!-- Banner Informativo de Recursos Interativos -->
+          <div class="tip-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span><strong>Recursos Interativos dos Gráficos:</strong> Clique na legenda para <strong>ativar/desativar</strong> cada linha (Medido, Conjunto, Separado). Arraste com o mouse para <strong>dar zoom</strong> em qualquer intervalo de tempo e dê duplo clique para <strong>restaurar o zoom</strong>.</span>
+          </div>
+
+          <!-- Telemetria de Treinamento e Recursos Computacionais (Motores) -->
+          <div class="telemetry-card">
+            <div class="card-header">
+              <div>
+                <h4>Telemetria de Treinamento & Consumo de Recursos (3 Regressores)</h4>
+                <span class="badge-sub">Benchmark computacional comparativo: Rede Conjunta vs Redes Separadas</span>
+              </div>
+              <span class="badge highlight">Monitoramento em Tempo Real</span>
+            </div>
+            
+            <div class="telemetry-grid">
+              <div class="telemetry-item">
+                <span class="tel-icon">⏱️</span>
+                <div class="tel-info">
+                  <span class="tel-label">Tempo Total (3 Modelos)</span>
+                  <span class="tel-val highlight-blue" id="mot-tel-total-time">-- s</span>
+                  <span class="tel-sub" id="mot-tel-total-ms">-- ms acumulados</span>
+                </div>
+              </div>
+              <div class="telemetry-item">
+                <span class="tel-icon">💻</span>
+                <div class="tel-info">
+                  <span class="tel-label">Tempo de CPU (Processo)</span>
+                  <span class="tel-val" id="mot-tel-cpu">-- s</span>
+                  <span class="tel-sub" id="mot-tel-cpu-pct">Carga de processador</span>
+                </div>
+              </div>
+              <div class="telemetry-item">
+                <span class="tel-icon">🧠</span>
+                <div class="tel-info">
+                  <span class="tel-label">Pico de Memória RAM</span>
+                  <span class="tel-val highlight-cyan" id="mot-tel-ram">-- MB</span>
+                  <span class="tel-sub" id="mot-tel-rss">RSS do processo: -- MB</span>
+                </div>
+              </div>
+              <div class="telemetry-item">
+                <span class="tel-icon">⚙️</span>
+                <div class="tel-info">
+                  <span class="tel-label">Épocas Máx. Configuradas</span>
+                  <span class="tel-val" id="mot-tel-epochs-cfg">--</span>
+                  <span class="tel-sub">Limite por regressor</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="telemetry-models-breakdown">
+              <div class="model-tel-chip" id="mot-tel-chip-conj">
+                <div class="chip-top">
+                  <span class="chip-title">Rede Conjunta (Torque + NOE)</span>
+                  <span class="badge-chip badge-converged" id="mot-tel-badge-conj">Convergido</span>
+                </div>
+                <div class="chip-stats">
+                  <span>⏱️ <strong id="mot-tel-time-conj">-- s</strong></span>
+                  <span>🔄 <strong id="mot-tel-ep-conj">-- épocas</strong></span>
+                  <span>⚡ <span id="mot-tel-spd-conj">-- ep/s</span></span>
+                </div>
+              </div>
+
+              <div class="model-tel-chip" id="mot-tel-chip-t">
+                <div class="chip-top">
+                  <span class="chip-title">Rede Separada: Torque</span>
+                  <span class="badge-chip badge-converged" id="mot-tel-badge-t">Convergido</span>
+                </div>
+                <div class="chip-stats">
+                  <span>⏱️ <strong id="mot-tel-time-t">-- s</strong></span>
+                  <span>🔄 <strong id="mot-tel-ep-t">-- épocas</strong></span>
+                  <span>⚡ <span id="mot-tel-spd-t">-- ep/s</span></span>
+                </div>
+              </div>
+
+              <div class="model-tel-chip" id="mot-tel-chip-noe">
+                <div class="chip-top">
+                  <span class="chip-title">Rede Separada: NOE</span>
+                  <span class="badge-chip badge-converged" id="mot-tel-badge-noe">Convergido</span>
+                </div>
+                <div class="chip-stats">
+                  <span>⏱️ <strong id="mot-tel-time-noe">-- s</strong></span>
+                  <span>🔄 <strong id="mot-tel-ep-noe">-- épocas</strong></span>
+                  <span>⚡ <span id="mot-tel-spd-noe">-- ep/s</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabela Comparativa -->
+          <div class="table-card">
+            <div class="card-header">
+              <div>
+                <h4>Tabela Completa de Generalização & Acurácia (Teste 15% e Teste Robusto 2500 Amostras)</h4>
+                <span class="badge-sub">Métricas de dispersão, viés sistemático, penalização de complexidade e conformidade de banda industrial</span>
+              </div>
+              <span class="badge highlight">Diagnóstico Completo</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="table-motores-metrics">
+                <thead>
+                  <tr>
+                    <th>Grandeza</th>
+                    <th>Estratégia</th>
+                    <th>RMSE Teste</th>
+                    <th>MAE (Erro Médio)</th>
+                    <th>E_max (Pior Erro)</th>
+                    <th>MBE (Viés Médio)</th>
+                    <th>R² Ajustado</th>
+                    <th>NRMSE (%)</th>
+                    <th>sMAPE (%)</th>
+                    <th>Acurácia (±2%)</th>
+                    <th>Acurácia (±5%)</th>
+                    <th>RMSE Robusto (2500 am.)</th>
+                    <th>Acurácia Robusta (±5%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Preenchido via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Guia Metrológico de Avaliação de Redes Neurais -->
+          <div class="guide-card">
+            <div class="card-header">
+              <h4>Guia Metrológico: Interpretação das Métricas de Avaliação</h4>
+              <span class="badge">Conceitos Essenciais</span>
+            </div>
+            <div class="guide-grid">
+              <div class="guide-item">
+                <div class="guide-title">
+                  <span class="guide-tag">MAE vs RMSE</span>
+                  <strong>Magnitude vs Sensibilidade a Outliers</strong>
+                </div>
+                <p>O <strong>MAE</strong> expressa o erro médio real na mesma unidade física da grandeza (Nm ou ppm), sem amplificação quadrática. Já o <strong>RMSE</strong> penaliza erros severos de forma quadrática. Uma grande disparidade entre RMSE e MAE sinaliza a presença de outliers isolados.</p>
+              </div>
+
+              <div class="guide-item">
+                <div class="guide-title">
+                  <span class="guide-tag">MBE (Mean Bias Error)</span>
+                  <strong>Detecção de Tendência & Viés Sistemático</strong>
+                </div>
+                <p>Calculado como <code>mean(pred - true)</code>. Se <strong>MBE ≈ 0</strong>, o sensor virtual é <strong>não-enviesado</strong>. Se positivo, a rede tende a superestimar; se negativo, subestima sistematicamente.</p>
+              </div>
+
+              <div class="guide-item">
+                <div class="guide-title">
+                  <span class="guide-tag">NRMSE & sMAPE</span>
+                  <strong>Comparação Adimensional Transversal</strong>
+                </div>
+                <p>Permitem comparar grandezas com ordens de grandeza distintas (Torque ~10² Nm vs NOE ~10³ ppm). O <strong>sMAPE</strong> é simétrico e limitado a 100%, contornando divisões por zero comuns no MAPE tradicional.</p>
+              </div>
+
+              <div class="guide-item">
+                <div class="guide-title">
+                  <span class="guide-tag">Acurácia Industrial (±2% e ±5%)</span>
+                  <strong>Critério de Conformidade Operacional</strong>
+                </div>
+                <p>Em regressão de soft sensors industriais, a acurácia é dada pela fração de medições estritamente contidas na banda de tolerância do fundo de escala (ΔY). <strong>±5%</strong> é a margem padrão aceita para instrumentação virtual sem calibração física intrusiva.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Seletor de Modo de Visualização -->
+          <div class="view-mode-bar">
+            <span class="mode-label">Modo de Visualização dos Dados:</span>
+            <div class="btn-group">
+              <button type="button" class="btn-mode active" data-mode="chrono">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Série Cronológica (Tempo Real do Ensaio)
+              </button>
+              <button type="button" class="btn-mode" data-mode="sorted">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                Curva Ordenada por Magnitude (Calibração Suave)
+              </button>
+              <button type="button" class="btn-mode" data-mode="errors">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Diferença de Erro Residual (Δ Real - Previsto)
+              </button>
+            </div>
+          </div>
+
+          <!-- Grade de Gráficos Motores com Plotly.js -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <h4>Comparação de Erro: RMSE Absoluto</h4>
+                <span class="badge-sub">Conjunto vs Separado</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-mot-bars"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <h4>Torque: Acompanhamento Sequencial (Zoom & Linhas Interativas)</h4>
+                <span class="badge-sub">Clique na legenda para ligar/desligar linhas</span>
+              </div>
+              <div class="chart-container plotly-container-line" id="plotly-mot-torque-line"></div>
+            </div>
+
+            <div class="chart-card full-width">
+              <div class="chart-header">
+                <h4>NOE (Nitrous Oxide Emissions): Acompanhamento Sequencial Completo</h4>
+                <span class="badge-sub">Clique na legenda para isolar cada modelo e amplie os picos transitórios</span>
+              </div>
+              <div class="chart-container plotly-container-line" id="plotly-mot-noe-line"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABA 3: RELATÓRIO E METODOLOGIA -->
+    <!-- ========================================================== -->
+    <section id="tab-relatorio" class="tab-pane">
+      <div class="report-container">
+        <div class="report-header">
+          <h2>Síntese Metodológica e Avaliação em Larga Escala</h2>
+          <p>Consolidação analítica das respostas aos dois enunciados avaliativos.</p>
+        </div>
+
+        <div class="report-body">
+          <div class="report-card">
+            <h3>1. Exercício LDRs: O Princípio da Parcimônia e Teste em Alta Densidade</h3>
+            <p>O princípio da parcimônia estabelece que, entre modelos com capacidade explicativa comparável, o de menor complexidade paramétrica deve ser invariavelmente preferido. Em bases de dados pequenas como a do experimento óptico (<strong>67 amostras</strong>), redes com 10 ou mais neurônios sofrem sobreajuste (*overfitting*), memorizando perturbações locais e ruídos térmicos do fotoresistor.</p>
+            <p>Ao avaliar o Critério de Informação Bayesiano (BIC) e o erro no conjunto de validação (15%), a topologia <strong>2-4-1 (17 parâmetros)</strong> atingiu o equilíbrio ótimo com $R^2 = 0.9987$ no teste e erro de predição residual menor que $0.03$ polegadas ($0.076$ cm).</p>
+            <p><strong>Avaliação no Teste Robusto (1000 amostras):</strong> O modelo parcimonioso foi submetido a um teste de estresse de alta densidade abrangendo todo o curso da esfera ($0.0 \text{ a } 2.825\text{ pol}$ / $0.0 \text{ a } 7.18\text{ cm}$) com ruído estocástico de sensor. O modelo manteve $R^2 > 0.998$, provando que a arquitetura parcimoniosa não sofre de oscilações espúrias e preserva perfeita estabilidade física de interpolação.</p>
+          </div>
+
+          <div class="report-card">
+            <h3>2. Exercício Motores: Generalização Conjunta vs Separada em 2500 Amostras</h3>
+            <p>A comparação empírica de 1199 amostras particionadas em 70% treino, 15% validação e 15% teste, somada ao banco de testes robusto de 2500 amostras, revelou comportamentos fundamentais:</p>
+            <ul>
+              <li><strong>Torque:</strong> Ambas as estratégias apresentaram excelente generalização ($R^2 > 0.998$). A rede conjunta teve discreta vantagem ($\text{RMSE} = 16.93\text{ Nm}$ vs $17.75\text{ Nm}$), beneficiada pela regularização indutiva (*multi-task representation*).</li>
+              <li><strong>NOE (Óxidos de Nitrogênio):</strong> A <strong>estratégia separada superou expressivamente a rede conjunta</strong>, reduzindo o RMSE de $46.99\text{ ppm}$ para <strong>$38.11\text{ ppm}$</strong> (uma redução de quase 19% no erro quadrático médio de teste e NRMSE de apenas $2.24\%$).</li>
+            </ul>
+            <p><strong>Conclusão Física:</strong> A formação de NOE depende fortemente de altas temperaturas locais e tempos de residência da chama na câmara de combustão (fenômeno de cinética química não linear). A rede separada aloca 100% de sua capacidade representacional exclusivamente para mapear essas dinâmicas não lineares sem conflito com os gradientes do torque mecânico.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
