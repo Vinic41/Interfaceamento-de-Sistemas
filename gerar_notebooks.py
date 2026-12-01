@@ -1,3 +1,17 @@
+"""
+================================================================================
+GERADOR DOS NOTEBOOKS DOS EXERCÍCIOS 1 E 2 (LDRs E MOTORES)
+================================================================================
+Disciplina : CAT 168 – Tópicos Especiais em Automação (UFOP)
+Autor      : Vinicius Henrique do Carmo Oliveira (Matrícula: 22.1.1037)
+E-mail     : vinicius.carmo@aluno.ufop.edu.br
+
+Gera os notebooks Jupyter para Google Colab / GitHub:
+  - exercicio_ldrs.ipynb
+  - exercicio_motores.ipynb
+================================================================================
+"""
+
 import nbformat as nbf
 
 # 1. Notebook LDRs (70% Treino, 15% Validação, 15% Teste)

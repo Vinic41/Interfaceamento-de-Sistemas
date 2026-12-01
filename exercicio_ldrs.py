@@ -1,8 +1,10 @@
 """
 ================================================================================
-EXERCÍCIO 1: SENSOR VIRTUAL DE POSIÇÃO COM SENSORES ÓPTICOS (LDRs)
+EXERCÍCIO 1 / QUESTÃO 5: SENSOR VIRTUAL DE POSIÇÃO COM SENSORES ÓPTICOS (LDRs)
 ================================================================================
-Disciplina : Interfaceamento / Redes Neurais Artificiais
+Disciplina : CAT 168 – Tópicos Especiais em Automação (UFOP)
+Autor      : Vinicius Henrique do Carmo Oliveira (Matrícula: 22.1.1037)
+E-mail     : vinicius.carmo@aluno.ufop.edu.br
 Arquitetura: Perceptron Multicamadas (PMC / MLP) com 1 camada oculta
 Entradas   : v1 (V), v2 (V) - Leituras analógicas de dois LDRs
 Saída      : y (polegadas e centímetros) - Posição da esfera na calha
@@ -21,6 +23,9 @@ try:
 except ImportError:
     resource = None
 
+# Evita avisos de escrita caso ~/.matplotlib não seja gravável no ambiente
+os.environ.setdefault('MPLCONFIGDIR', '/tmp/mpl_config')
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -31,6 +36,20 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.neural_network import MLPRegressor
 from sklearn.metrics import root_mean_squared_error, mean_absolute_error, r2_score
+
+# ==============================================================================
+# CONFIGURAÇÕES CENTRALIZADAS DO EXPERIMENTO (FÁCIL AJUSTE)
+# ==============================================================================
+CONFIG_LDR = {
+    'arquivo_dados': 'ball_pt.xlsx',
+    'arquivo_fallback': os.path.join('Trabalho Individual', 'LDR', 'ball_pt.xlsx'),
+    'seed': 42,
+    'alpha_l2': 1e-4,              # Penalização L2 para evitar sobreajuste
+    'neuronios_otimo': 4,          # Topologia parcimoniosa selecionada pelo mínimo BIC
+    'max_iter_padrao': 4000,
+    'n_amostras_robustas': 1000,
+    'ruido_gaussiano_v': 0.015,    # Desvio padrão do ruído térmico simulado (V)
+}
 
 # Constante de conversão metrológica internacional (1 polegada = 2.54 cm)
 INCH_TO_CM = 2.54
@@ -76,7 +95,7 @@ def obter_rss_mb() -> float:
 # 2. CARREGAMENTO E ANÁLISE EXPLORATÓRIA DOS DADOS
 # ==============================================================================
 
-def carregar_dados_ldr(caminho: str = 'ball_pt.xlsx') -> pd.DataFrame:
+def carregar_dados_ldr(caminho: str = CONFIG_LDR['arquivo_dados']) -> pd.DataFrame:
     """
     Carrega a planilha de calibração experimental do sensor óptico.
 
@@ -85,12 +104,17 @@ def carregar_dados_ldr(caminho: str = 'ball_pt.xlsx') -> pd.DataFrame:
       - Linha 1: Tensão do sensor óptico 2 (v2 em Volts)
       - Linha 2: Posição real medida da esfera (y em polegadas)
 
+    Caso o arquivo não seja encontrado no diretório atual, tenta o caminho
+    alternativo em 'Trabalho Individual/LDR/ball_pt.xlsx'.
+
     Args:
         caminho (str): Caminho para o arquivo Excel de entrada.
 
     Returns:
         pd.DataFrame: DataFrame contendo as colunas ['v1', 'v2', 'y'].
     """
+    if not os.path.exists(caminho) and os.path.exists(CONFIG_LDR['arquivo_fallback']):
+        caminho = CONFIG_LDR['arquivo_fallback']
     df_raw = pd.read_excel(caminho, header=None)
     
     # Extração e conversão das amostras numéricas (ignorando cabeçalhos de linha)

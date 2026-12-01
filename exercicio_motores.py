@@ -2,11 +2,13 @@
 ================================================================================
 EXERCÍCIO 2: SOFT SENSORS PARA MOTORES DE COMBUSTÃO INTERNA
 ================================================================================
-Disciplina : Interfaceamento / Redes Neurais Artificiais
+Disciplina : CAT 168 – Tópicos Especiais em Automação (UFOP)
+Autor      : Vinicius Henrique do Carmo Oliveira (Matrícula: 22.1.1037)
+E-mail     : vinicius.carmo@aluno.ufop.edu.br
 Problema   : Estimação virtual simultânea de Torque (Nm) e Emissões NOE (ppm)
 Entradas   : Fuel Rate (FR) e Engine Speed (SPD em RPM)
 Saídas     : Torque do Motor (Nm) e Óxidos de Nitrogênio - NOE (ppm)
-Estratégias: 
+Estratégias:
   - Estratégia A: Rede Conjunta (Multi-Output PMC: 2 -> 48 -> 24 -> 2)
   - Estratégia B: Redes Separadas (Single-Output PMCs: 2 -> 48 -> 24 -> 1 cada)
 Partição   : 70% Treino (839 am.) | 15% Validação (180 am.) | 15% Teste (180 am.)
@@ -24,6 +26,9 @@ try:
 except ImportError:
     resource = None
 
+# Evita avisos de escrita caso ~/.matplotlib não seja gravável no ambiente
+os.environ.setdefault('MPLCONFIGDIR', '/tmp/mpl_config')
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -32,6 +37,19 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.neural_network import MLPRegressor
 from sklearn.metrics import root_mean_squared_error, mean_absolute_error, r2_score
+
+# ==============================================================================
+# CONFIGURAÇÕES CENTRALIZADAS DO EXPERIMENTO (FÁCIL AJUSTE)
+# ==============================================================================
+CONFIG_MOTORES = {
+    'arquivo_dados': 'motores.xlsx',
+    'seed': 42,
+    'camadas_ocultas': (48, 24),
+    'ativacao': 'relu',
+    'lr_inicial': 0.005,
+    'alpha_l2': 0.001,
+    'max_iter_padrao': 3000,
+}
 
 # Configuração estética padronizada para os gráficos científicos
 plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')

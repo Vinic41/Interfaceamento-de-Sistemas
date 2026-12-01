@@ -956,7 +956,52 @@ class CustomHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.end_headers()
-            self.wfile.write(json.dumps({'status': 'online'}).encode('utf-8'))
+            self.wfile.write(json.dumps({'status': 'online', 'exercises': ['ldr', 'motores', 'trafos', 'carga_eletrica']}).encode('utf-8'))
+            return
+
+        if clean_path == '/api/trafos/results':
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            trafos_info = {
+                'exercise': 'Questão 6 - Classificação de Óleo Mineral com PMC',
+                'epocas_t1': 588,
+                'epocas_t2': 713,
+                'mse_final_t1': 0.049994,
+                'mse_final_t2': 0.049965,
+                'acuracia_treino': 1.0,
+                'test_classifications': [
+                    {'amostra': 1, 'x': [-0.3565, 0.0620, 5.9891], 'y_t1': -0.9979, 'classe_t1': 'C1 (-1)', 'y_t2': -0.9990, 'classe_t2': 'C1 (-1)'},
+                    {'amostra': 2, 'x': [-0.7842, 1.1267, 5.5912], 'y_t1': 0.9798, 'classe_t1': 'C2 (+1)', 'y_t2': 0.9885, 'classe_t2': 'C2 (+1)'},
+                    {'amostra': 3, 'x': [0.3012, 0.5611, 5.8234], 'y_t1': 0.9918, 'classe_t1': 'C2 (+1)', 'y_t2': 0.9955, 'classe_t2': 'C2 (+1)'},
+                    {'amostra': 4, 'x': [0.7757, 1.0648, 8.0677], 'y_t1': 0.9983, 'classe_t1': 'C2 (+1)', 'y_t2': 0.9991, 'classe_t2': 'C2 (+1)'},
+                    {'amostra': 5, 'x': [0.1570, 0.8028, 6.3040], 'y_t1': 0.9934, 'classe_t1': 'C2 (+1)', 'y_t2': 0.9958, 'classe_t2': 'C2 (+1)'},
+                    {'amostra': 6, 'x': [-0.7014, 1.0316, 3.6005], 'y_t1': 0.9991, 'classe_t1': 'C2 (+1)', 'y_t2': 0.9998, 'classe_t2': 'C2 (+1)'},
+                    {'amostra': 7, 'x': [0.3748, 0.1536, 6.1537], 'y_t1': -0.8179, 'classe_t1': 'C1 (-1)', 'y_t2': -0.9132, 'classe_t2': 'C1 (-1)'},
+                    {'amostra': 8, 'x': [-0.6920, 0.9404, 4.4058], 'y_t1': 0.9971, 'classe_t1': 'C2 (+1)', 'y_t2': 0.9993, 'classe_t2': 'C2 (+1)'},
+                    {'amostra': 9, 'x': [-1.3970, 0.7141, 4.9263], 'y_t1': -0.9959, 'classe_t1': 'C1 (-1)', 'y_t2': -0.9949, 'classe_t2': 'C1 (-1)'},
+                    {'amostra': 10, 'x': [-1.8842, -0.2805, 1.2548], 'y_t1': -0.9996, 'classe_t1': 'C1 (-1)', 'y_t2': -0.9995, 'classe_t2': 'C1 (-1)'}
+                ]
+            }
+            self.wfile.write(json.dumps(trafos_info).encode('utf-8'))
+            return
+
+        if clean_path == '/api/carga/results':
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            carga_info = {
+                'exercise': 'Questão 7 - Previsor Neural de Carga Elétrica',
+                'horizonte': '1 a 24 horas recursivas à frente',
+                'teste_cego_dias': 7,
+                'rmse_recursivo_24h': 242.61,
+                'mape_recursivo_24h': 6.57,
+                'rmse_1_passo': 49.09,
+                'mape_1_passo': 1.38,
+                'baseline_persistencia_24h_rmse': 285.18,
+                'baseline_persistencia_24h_mape': 6.92
+            }
+            self.wfile.write(json.dumps(carga_info).encode('utf-8'))
             return
             
         # Resolução de arquivos da interface estática

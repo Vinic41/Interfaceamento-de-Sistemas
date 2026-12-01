@@ -1,7 +1,8 @@
 # Relatório Técnico: Desenvolvimento e Avaliação de Sensores Virtuais (Soft Sensors) Baseados em Redes Neurais Perceptron Multicamadas (PMC)
 
-**Disciplina:** Interfaceamento / Redes Neurais Artificiais  
-**Autor:** Engenharia de Computação / Controle e Automação  
+**Disciplina:** CAT 168 – Tópicos Especiais em Automação (Interfaceamento e Redes Neurais Artificiais)  
+**Autor:** Vinicius Henrique do Carmo Oliveira (Matrícula: `22.1.1037`) — Engenharia de Controle e Automação (UFOP)  
+**E-mail Acadêmico:** `vinicius.carmo@aluno.ufop.edu.br`  
 **Ano/Semestre:** 2º Semestre de 2026  
 **Protocolo Experimental:** Particionamento em **70% Treino**, **15% Validação** e **15% Teste**, complementado por **Bancos de Teste Robustos em Larga Escala (1000 e 2500 amostras)** e **Escala Dupla de Unidades (Polegadas e Centímetros)**.
 
