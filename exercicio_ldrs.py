@@ -2,7 +2,7 @@
 ================================================================================
 EXERCÍCIO 1 / QUESTÃO 5: SENSOR VIRTUAL DE POSIÇÃO COM SENSORES ÓPTICOS (LDRs)
 ================================================================================
-Disciplina : CAT 168 – Tópicos Especiais em Automação (UFOP)
+Disciplina : CAT 168 – Interfaceamento de Sistemas (UFOP)
 Autor      : Vinicius Henrique do Carmo Oliveira (Matrícula: 22.1.1037)
 E-mail     : vinicius.carmo@aluno.ufop.edu.br
 Arquitetura: Perceptron Multicamadas (PMC / MLP) com 1 camada oculta

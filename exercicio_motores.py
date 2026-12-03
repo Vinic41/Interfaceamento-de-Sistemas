@@ -2,7 +2,7 @@
 ================================================================================
 EXERCÍCIO 2: SOFT SENSORS PARA MOTORES DE COMBUSTÃO INTERNA
 ================================================================================
-Disciplina : CAT 168 – Tópicos Especiais em Automação (UFOP)
+Disciplina : CAT 168 – Interfaceamento de Sistemas (UFOP)
 Autor      : Vinicius Henrique do Carmo Oliveira (Matrícula: 22.1.1037)
 E-mail     : vinicius.carmo@aluno.ufop.edu.br
 Problema   : Estimação virtual simultânea de Torque (Nm) e Emissões NOE (ppm)

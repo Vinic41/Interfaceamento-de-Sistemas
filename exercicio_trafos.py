@@ -2,7 +2,7 @@
 ================================================================================
 EXERCÍCIO 6 (TRABALHO INDIVIDUAL): CLASSIFICAÇÃO DE PUREZA DE ÓLEO COM PMC
 ================================================================================
-Disciplina : Interfaceamento / Redes Neurais Artificiais (CAT 168)
+Disciplina : CAT 168 – Interfaceamento de Sistemas (UFOP)
 Problema   : Classificação automática de pureza de óleo em destilação fracionada
 Classes    : C1 (-1.0 -> óleo com impurezas) e C2 (+1.0 -> óleo puro)
 Entradas   : x1, x2, x3 (Propriedades físico-químicas do óleo mineral)

@@ -13,8 +13,9 @@ venv/
 # Camada local de compatibilidade (não sombrear o pacote oficial pandas no clone)
 pandas.py
 
-# PDFs/ZIP de referência de terceiros (109 MB; citados por DOI nos relatórios)
+# PDFs/ZIP e pasta local de modelos de terceiros (109 MB + 20 MB; logos copiadas em assets/ufop/)
 artigos/
+oficina-latex-master/
 
 # Temporários e logs
 *.log

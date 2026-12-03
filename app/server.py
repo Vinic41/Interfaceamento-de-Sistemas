@@ -31,6 +31,8 @@ import json
 import mimetypes
 import time
 import tracemalloc
+from typing import Optional
+from urllib.parse import unquote
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 # Diagnóstico de recursos nativo do sistema operacional
@@ -58,6 +60,57 @@ PROJECT_DIR = os.path.dirname(BASE_DIR)
 
 # Fator padrão internacional de conversão metrológica: 1 polegada = 2.54 cm exatos
 INCH_TO_CM = 2.54
+
+# Limites de segurança para operação local do servidor HTTP/API
+MAX_BODY_BYTES = 1_048_576  # 1 MiB
+ALLOWED_ORIGINS = {'http://127.0.0.1:8000', 'http://localhost:8000'}
+VALID_ACTIVATIONS = {'tanh', 'relu', 'logistic', 'identity'}
+VALID_SOLVERS = {'lbfgs', 'adam', 'sgd'}
+
+
+def resolver_arquivo_seguro(raiz: str, caminho_relativo: str) -> Optional[str]:
+    """Resolve um caminho relativo dentro de `raiz`, bloqueando path traversal."""
+    decodificado = unquote(caminho_relativo or '')
+    if '\x00' in decodificado:
+        return None
+    limpo = decodificado.lstrip('/\\')
+    if not limpo:
+        return None
+    raiz_real = os.path.realpath(raiz)
+    alvo_real = os.path.realpath(os.path.join(raiz_real, limpo))
+    try:
+        dentro = alvo_real != raiz_real and os.path.commonpath([raiz_real, alvo_real]) == raiz_real
+    except ValueError:
+        return None
+    return alvo_real if dentro else None
+
+
+def _ler_int_faixa(data: dict, chave: str, padrao: int, minimo: int, maximo: int) -> int:
+    """Extrai e valida um inteiro dentro do intervalo [minimo, maximo]."""
+    bruto = data.get(chave, padrao)
+    if isinstance(bruto, bool):
+        raise ValueError(f"Parâmetro '{chave}' inválido.")
+    try:
+        valor = int(bruto)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Parâmetro '{chave}' deve ser inteiro.") from exc
+    if not (minimo <= valor <= maximo):
+        raise ValueError(f"Parâmetro '{chave}' fora do intervalo [{minimo}, {maximo}].")
+    return valor
+
+
+def _ler_float_faixa(data: dict, chave: str, padrao: float, minimo: float, maximo: float) -> float:
+    """Extrai e valida um número real finito dentro de [minimo, maximo]."""
+    bruto = data.get(chave, padrao)
+    if isinstance(bruto, bool):
+        raise ValueError(f"Parâmetro '{chave}' inválido.")
+    try:
+        valor = float(bruto)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Parâmetro '{chave}' deve ser numérico.") from exc
+    if not (minimo <= valor <= maximo):
+        raise ValueError(f"Parâmetro '{chave}' fora do intervalo válido.")
+    return valor
 
 
 def get_current_rss_mb():
@@ -934,11 +987,23 @@ class CustomHandler(BaseHTTPRequestHandler):
     """
 
     def end_headers(self):
-        """Adiciona cabeçalhos CORS a todas as respostas para permitir acesso flexível."""
-        self.send_header('Access-Control-Allow-Origin', '*')
+        """Adiciona cabeçalhos CORS restritos a origens locais autorizadas."""
+        origin = self.headers.get('Origin')
+        if origin in ALLOWED_ORIGINS:
+            self.send_header('Access-Control-Allow-Origin', origin)
+        else:
+            self.send_header('Access-Control-Allow-Origin', 'http://127.0.0.1:8000')
+        self.send_header('Vary', 'Origin')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
         super().end_headers()
+
+    def _send_json_error(self, status_code: int, message: str):
+        """Envia resposta JSON padronizada para erros de requisição ou servidor."""
+        self.send_response(status_code)
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        self.wfile.write(json.dumps({'error': message}).encode('utf-8'))
 
     def do_OPTIONS(self):
         """Responde às requisições preflight de CORS."""
@@ -1004,14 +1069,24 @@ class CustomHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(carga_info).encode('utf-8'))
             return
             
-        # Resolução de arquivos da interface estática
+        # Resolução segura de arquivos estáticos e gráficos (bloqueia path traversal)
+        static_dir = os.path.join(BASE_DIR, 'static')
         if clean_path in ['/', '/index.html']:
-            filepath = os.path.join(BASE_DIR, 'static', 'index.html')
+            filepath = resolver_arquivo_seguro(static_dir, 'index.html')
         elif clean_path.startswith('/graficos/'):
-            filepath = os.path.join(PROJECT_DIR, clean_path[1:])
+            filepath = resolver_arquivo_seguro(
+                os.path.join(PROJECT_DIR, 'graficos'),
+                clean_path[len('/graficos/'):]
+            )
         else:
-            filepath = os.path.join(BASE_DIR, 'static', clean_path.lstrip('/'))
-            
+            filepath = resolver_arquivo_seguro(static_dir, clean_path)
+
+        if filepath is None:
+            self.send_response(403)
+            self.end_headers()
+            self.wfile.write(b"403 Forbidden")
+            return
+
         if os.path.exists(filepath) and os.path.isfile(filepath):
             mime_type, _ = mimetypes.guess_type(filepath)
             self.send_response(200)
@@ -1029,21 +1104,44 @@ class CustomHandler(BaseHTTPRequestHandler):
         Roteia requisições POST para treinamento e inferência dos modelos.
         """
         clean_path = self.path.split('?')[0]
-        content_length = int(self.headers.get('Content-Length', 0))
+        raw_length = self.headers.get('Content-Length', '0')
+        try:
+            content_length = int(raw_length)
+        except ValueError:
+            self._send_json_error(400, 'Cabeçalho Content-Length inválido.')
+            return
+        if content_length < 0:
+            self._send_json_error(400, 'Cabeçalho Content-Length negativo.')
+            return
+        if content_length > MAX_BODY_BYTES:
+            self._send_json_error(413, 'Corpo da requisição excede o limite de 1 MiB.')
+            return
+
         body = self.rfile.read(content_length) if content_length > 0 else b'{}'
-        data = json.loads(body.decode('utf-8')) if body else {}
-        
+        try:
+            data = json.loads(body.decode('utf-8')) if body else {}
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self._send_json_error(400, 'JSON inválido no corpo da requisição.')
+            return
+        if not isinstance(data, dict):
+            self._send_json_error(400, 'O corpo JSON deve ser um objeto.')
+            return
+
         try:
             # ------------------------------------------------------------------
             # 1. Rota de Retreino do LDR
             # ------------------------------------------------------------------
             if clean_path == '/api/ldr/train':
-                n_neurons = int(data.get('n_neurons', 4))
+                n_neurons = _ler_int_faixa(data, 'n_neurons', 4, 1, 64)
                 activation = str(data.get('activation', 'tanh'))
                 solver = str(data.get('solver', 'lbfgs'))
-                alpha = float(data.get('alpha', 0.005))
-                max_iter = int(data.get('max_iter', 4000))
-                
+                if activation not in VALID_ACTIVATIONS:
+                    raise ValueError("Parâmetro 'activation' inválido.")
+                if solver not in VALID_SOLVERS:
+                    raise ValueError("Parâmetro 'solver' inválido.")
+                alpha = _ler_float_faixa(data, 'alpha', 0.005, 1e-8, 10.0)
+                max_iter = _ler_int_faixa(data, 'max_iter', 4000, 1, 10000)
+
                 res = train_ldr(
                     n_neurons=n_neurons,
                     activation=activation,
@@ -1051,92 +1149,92 @@ class CustomHandler(BaseHTTPRequestHandler):
                     alpha=alpha,
                     max_iter=max_iter
                 )
-                
+
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
                 self.end_headers()
                 self.wfile.write(json.dumps(res).encode('utf-8'))
-                
+
             # ------------------------------------------------------------------
             # 2. Rota de Inferência Pontual do LDR
             # ------------------------------------------------------------------
             elif clean_path == '/api/ldr/predict':
-                v1 = float(data.get('v1', 2.0))
-                v2 = float(data.get('v2', 4.0))
-                
+                v1 = _ler_float_faixa(data, 'v1', 2.0, -100.0, 100.0)
+                v2 = _ler_float_faixa(data, 'v2', 4.0, -100.0, 100.0)
+
                 # Garante que o modelo esteja instanciado
                 if STATE['ldr']['model'] is None:
                     train_ldr()
-                    
+
                 model = STATE['ldr']['model']
                 sc_X = STATE['ldr']['scaler_X']
                 sc_y = STATE['ldr']['scaler_y']
-                
+
                 inp_s = sc_X.transform([[v1, v2]])
                 pred_s = model.predict(inp_s)
                 y_pred_in = float(sc_y.inverse_transform(pred_s.reshape(-1, 1))[0][0])
                 y_pred_cm = float(y_pred_in * INCH_TO_CM)
-                
+
                 resp = {
                     'v1': v1,
                     'v2': v2,
                     'y_pred_in': round(y_pred_in, 4),
                     'y_pred_cm': round(y_pred_cm, 4)
                 }
-                
+
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
                 self.end_headers()
                 self.wfile.write(json.dumps(resp).encode('utf-8'))
-                
+
             # ------------------------------------------------------------------
             # 3. Rota de Retreino de Motores
             # ------------------------------------------------------------------
             elif clean_path == '/api/motores/train':
-                hidden_1 = int(data.get('hidden_1', 48))
-                hidden_2 = int(data.get('hidden_2', 24))
-                lr = float(data.get('lr', 0.005))
-                max_iter = int(data.get('max_iter', 2500))
-                
+                hidden_1 = _ler_int_faixa(data, 'hidden_1', 48, 1, 128)
+                hidden_2 = _ler_int_faixa(data, 'hidden_2', 24, 1, 128)
+                lr = _ler_float_faixa(data, 'lr', 0.005, 1e-6, 1.0)
+                max_iter = _ler_int_faixa(data, 'max_iter', 2500, 1, 10000)
+
                 res = train_motores(
                     hidden_1=hidden_1,
                     hidden_2=hidden_2,
                     lr=lr,
                     max_iter=max_iter
                 )
-                
+
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
                 self.end_headers()
                 self.wfile.write(json.dumps(res).encode('utf-8'))
-                
+
             # ------------------------------------------------------------------
             # 4. Rota de Inferência Pontual de Motores
             # ------------------------------------------------------------------
             elif clean_path == '/api/motores/predict':
-                fr = float(data.get('fr', 150.0))
-                speed = float(data.get('speed', 1200.0))
-                
+                fr = _ler_float_faixa(data, 'fr', 150.0, -1e6, 1e6)
+                speed = _ler_float_faixa(data, 'speed', 1200.0, -1e6, 1e6)
+
                 if STATE['motores']['mlp_conjunto'] is None:
                     train_motores()
-                    
+
                 sc_X = STATE['motores']['scaler_X']
                 inp_s = sc_X.transform([[fr, speed]])
-                
+
                 # Predição Conjunta
                 pred_conj = STATE['motores']['scaler_Y_joint'].inverse_transform(
                     STATE['motores']['mlp_conjunto'].predict(inp_s)
                 )[0]
-                
+
                 # Predições Separadas Especializadas
                 pred_t_sep = float(STATE['motores']['scaler_yt'].inverse_transform(
                     STATE['motores']['mlp_torque'].predict(inp_s).reshape(-1, 1)
                 )[0][0])
-                
+
                 pred_noe_sep = float(STATE['motores']['scaler_ynoe'].inverse_transform(
                     STATE['motores']['mlp_noe'].predict(inp_s).reshape(-1, 1)
                 )[0][0])
-                
+
                 resp = {
                     'fr': fr,
                     'speed': speed,
@@ -1145,34 +1243,32 @@ class CustomHandler(BaseHTTPRequestHandler):
                     'torque_sep': round(pred_t_sep, 2),
                     'noe_sep': round(pred_noe_sep, 2)
                 }
-                
+
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
                 self.end_headers()
                 self.wfile.write(json.dumps(resp).encode('utf-8'))
-                
+
             else:
-                self.send_response(404)
-                self.end_headers()
-                self.wfile.write(b"Endpoint not found")
+                self._send_json_error(404, 'Endpoint não encontrado.')
+        except ValueError as ve:
+            self._send_json_error(400, str(ve))
         except Exception as e:
-            self.send_response(500)
-            self.send_header('Content-Type', 'application/json')
-            self.end_headers()
-            self.wfile.write(json.dumps({'error': str(e)}).encode('utf-8'))
+            print(f"[ERRO INTERNO] {clean_path}: {e}", file=sys.stderr)
+            self._send_json_error(500, 'Erro interno ao processar requisição.')
 
 
 # ==============================================================================
 # 9. PONTO DE ENTRADA E INICIALIZAÇÃO DO SERVIDOR
 # ==============================================================================
 
-def run_server(port=8000, host='0.0.0.0'):
+def run_server(port=8000, host='127.0.0.1'):
     """
     Inicializa o servidor HTTP multi-thread após pré-aquecer os modelos em memória.
 
     Args:
         port (int): Porta de escuta TCP (padrão: 8000).
-        host (str): Interface de rede para bind (padrão: '0.0.0.0').
+        host (str): Interface de rede para bind (padrão: '127.0.0.1').
     """
     print("[Inicializando pré-carregamento dos modelos com banco de testes robusto...]")
     train_ldr()

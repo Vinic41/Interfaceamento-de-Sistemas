@@ -2,7 +2,7 @@
 ================================================================================
 GERADOR DOS NOTEBOOKS DOS EXERCÍCIOS 1 E 2 (LDRs E MOTORES)
 ================================================================================
-Disciplina : CAT 168 – Tópicos Especiais em Automação (UFOP)
+Disciplina : CAT 168 – Interfaceamento de Sistemas (UFOP)
 Autor      : Vinicius Henrique do Carmo Oliveira (Matrícula: 22.1.1037)
 E-mail     : vinicius.carmo@aluno.ufop.edu.br
 
@@ -19,7 +19,7 @@ nb_ldr = nbf.v4.new_notebook()
 nb_ldr.cells = [
     nbf.v4.new_markdown_cell(
 """# Exercício 1: Sensor Virtual para Determinação da Posição com LDRs
-**Disciplina:** Interfaceamento / Redes Neurais  
+**Disciplina:** CAT 168 – Interfaceamento de Sistemas  
 **Modelo:** Perceptrons de Múltiplas Camadas (PMC / MLP)  
 **Divisão dos Dados:** 70% Treino, 15% Validação e 15% Teste  
 
@@ -180,7 +180,7 @@ nb_mot = nbf.v4.new_notebook()
 nb_mot.cells = [
     nbf.v4.new_markdown_cell(
 """# Exercício 2: Soft Sensors para Motores de Combustão Interna
-**Disciplina:** Interfaceamento / Redes Neurais  
+**Disciplina:** CAT 168 – Interfaceamento de Sistemas  
 **Comparação:** Estratégia Conjunta (*Multi-Output*) vs Estratégia Separada (*Single-Output*)  
 **Divisão dos Dados:** 70% Treino, 15% Validação e 15% Teste  
 

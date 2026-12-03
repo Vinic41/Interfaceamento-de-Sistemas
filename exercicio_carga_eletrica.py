@@ -2,7 +2,7 @@
 ================================================================================
 EXERCÍCIO 7 (TRABALHO INDIVIDUAL): PREVISOR NEURAL DE CARGA ELÉTRICA
 ================================================================================
-Disciplina : Interfaceamento / Redes Neurais Artificiais (CAT 168)
+Disciplina : CAT 168 – Interfaceamento de Sistemas (UFOP)
 Problema   : Previsão de demanda horária de Potência Ativa (PA em MW)
 Concessão  : Distribuidora de Energia Elétrica do Rio de Janeiro
 Entradas   : Lags temporais autorregressivos: PA(k-1), PA(k-2), PA(k-24) (+ variantes)

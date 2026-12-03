@@ -1,6 +1,6 @@
 # CAT 168 — Interfaceamento de Sistemas, Smart Sensors e Sensores Virtuais
 
-**Disciplina:** CAT 168 – Tópicos Especiais em Automação (Interfaceamento e Redes Neurais Artificiais)  
+**Disciplina:** CAT 168 – Interfaceamento de Sistemas  
 **Autor:** Vinicius Henrique do Carmo Oliveira (Matrícula: `22.1.1037`)  
 **Curso / Instituição:** Engenharia de Controle e Automação — Universidade Federal de Ouro Preto (UFOP)  
 **E-mail Acadêmico:** `vinicius.carmo@aluno.ufop.edu.br`  
@@ -10,15 +10,15 @@
 
 ## Visão Geral
 
-Este repositório reúne a implementação computacional, análise metrológica, artigos científicos (*surveys* no padrão IEEE) e aplicação web desenvolvidos para a disciplina **CAT 168** (UFOP). O projeto integra a teoria de **Smart Sensors (IEEE 1451)** e **Sensores Virtuais (*Soft Sensors*)** com modelagem prática por Redes Neurais Artificiais Perceptron Multicamadas (**PMC / MLP**) aplicadas a sensores ópticos (LDRs), motores de combustão interna, transformadores de potência (óleo isolante) e previsão recursiva de carga elétrica.
+Este repositório reúne a implementação computacional, análise metrológica, artigos científicos (*surveys* no padrão IEEE) e aplicação web desenvolvidos para a disciplina **CAT 168 – Interfaceamento de Sistemas** (UFOP). O projeto integra a teoria de **Smart Sensors (IEEE 1451)** e **Sensores Virtuais (*Soft Sensors*)** com modelagem prática por Redes Neurais Artificiais Perceptron Multicamadas (**PMC / MLP**) aplicadas a sensores ópticos (LDRs), motores de combustão interna, transformadores de potência (óleo isolante) e previsão recursiva de carga elétrica.
 
 ---
 
 ## Entregáveis Principais
 
-### Relatórios Técnicos e Completos
-* **Relatório Completo do Trabalho Individual (Questões 1 a 7):** [RELATORIO_TRABALHO_INDIVIDUAL.md](RELATORIO_TRABALHO_INDIVIDUAL.md) | [RELATORIO_TRABALHO_INDIVIDUAL.pdf](RELATORIO_TRABALHO_INDIVIDUAL.pdf)
-* **Relatório Técnico dos Exercícios 1 e 2 (LDRs e Motores):** [RELATORIO_TECNICO.md](RELATORIO_TECNICO.md)
+### Relatórios Técnicos e Completos (Modelo Oficial DECAT/CECAU/UFOP)
+* **Relatório Completo do Trabalho Individual (Questões 1 a 7):** [RELATORIO_TRABALHO_INDIVIDUAL.md](RELATORIO_TRABALHO_INDIVIDUAL.md) | [RELATORIO_TRABALHO_INDIVIDUAL.docx](RELATORIO_TRABALHO_INDIVIDUAL.docx) | [RELATORIO_TRABALHO_INDIVIDUAL.pdf](RELATORIO_TRABALHO_INDIVIDUAL.pdf)
+* **Relatório Técnico dos Exercícios 1 e 2 (LDRs e Motores):** [RELATORIO_TECNICO.pdf](RELATORIO_TECNICO.pdf)
 
 ### Artigos Científicos (Padrão IEEE Conference A4 — 2 Colunas)
 Cada levantamento analisa criticamente **5 artigos reais (2015–2025)** indexados com DOI, formatados a partir de [`Trabalho Individual/conference-template-a4.docx`](Trabalho%20Individual/conference-template-a4.docx):
@@ -102,9 +102,12 @@ interfaceamento/
 ├── README.md                         # Documentação principal do repositório
 ├── requirements.txt                  # Dependências Python do projeto
 ├── .gitignore                        # Exclusão de caches (.pyc, .venv, .DS_Store) e PDFs de terceiros
-├── RELATORIO_TRABALHO_INDIVIDUAL.md  # Relatório analítico completo (Questões 1 a 7)
-├── RELATORIO_TRABALHO_INDIVIDUAL.pdf # Versão A4 diagramada em PDF com tabelas e figuras (300 DPI)
-├── RELATORIO_TECNICO.md              # Relatório técnico dos Exercícios 1 e 2 (LDRs e Motores)
+├── RELATORIO_TRABALHO_INDIVIDUAL.md  # Relatório analítico completo em Markdown (Questões 1 a 7)
+├── RELATORIO_TRABALHO_INDIVIDUAL.docx # Relatório formal no padrão ABNT/DECAT/CECAU/UFOP (Word)
+├── RELATORIO_TRABALHO_INDIVIDUAL.pdf # Versão oficial ABNT/DECAT/UFOP em PDF (300 DPI)
+├── RELATORIO_TECNICO.pdf             # Relatório técnico oficial DECAT/UFOP (LDRs e Motores) em PDF
+├── assets/
+│   └── ufop/                         # Logos oficiais UFOP e Escola de Minas (DECAT/CECAU)
 │
 ├── exercicio_ldrs.py                 # Q5 / Ex. 1: Sensor Virtual LDR (estudo de parcimônia e teste robusto)
 ├── exercicio_motores.py              # Ex. 2: Benchmark Multi-Output vs Single-Output para motores
@@ -119,7 +122,8 @@ interfaceamento/
 ├── gerar_notebooks.py                # Gerador dos notebooks Ex. 1 e Ex. 2
 ├── gerar_notebooks_trabalho.py       # Gerador dos notebooks Q6 e Q7
 ├── gerar_artigos_docx.py             # Gerador dos artigos Survey IEEE 1451 e Soft Sensors (.docx)
-├── gerar_pdfs_trabalho.py            # Gerador dos PDFs IEEE (2 colunas) e do Relatório Geral
+├── gerar_relatorios_ufop.py          # Gerador oficial ABNT/DECAT/UFOP (.docx e .pdf) dos relatórios
+├── gerar_pdfs_trabalho.py            # Orquestrador dos PDFs IEEE (2 colunas) e relatórios UFOP
 │
 ├── ball_pt.xlsx                      # Dados experimentais — LDRs
 ├── motores.xlsx                      # Dados experimentais — Motores de combustão
@@ -157,11 +161,12 @@ python3 exercicio_trafos.py
 python3 exercicio_carga_eletrica.py
 ```
 
-### 3. Regenerar Notebooks, Artigos (`.docx`) e PDFs
+### 3. Regenerar Notebooks, Artigos (`.docx`) e Relatórios UFOP (`.docx`/`.pdf`)
 ```bash
 python3 gerar_notebooks.py
 python3 gerar_notebooks_trabalho.py
 python3 gerar_artigos_docx.py
+python3 gerar_relatorios_ufop.py
 python3 gerar_pdfs_trabalho.py
 ```
 > *Nota:* `gerar_pdfs_trabalho.py` utiliza o Google Chrome em modo *headless* no macOS para gerar os PDFs A4.

@@ -3,7 +3,7 @@
 **Autor:** Vinicius Henrique do Carmo Oliveira (Matrícula: `22.1.1037`)  
 **Curso / Instituição:** Engenharia de Controle e Automação — Universidade Federal de Ouro Preto (UFOP)  
 **E-mail Acadêmico:** `vinicius.carmo@aluno.ufop.edu.br`  
-**Disciplina:** CAT 168 – Tópicos Especiais em Automação (Interfaceamento e Redes Neurais Artificiais)  
+**Disciplina:** CAT 168 – Interfaceamento de Sistemas  
 **Semestre Letivo:** 2º Semestre de 2026  
 **Data Limite de Envio:** 03/12/2026  
 **Ambiente de Código e Simulação:** Python 3.14 (NumPy, Scikit-Learn, SciPy, OpenPyXL, Matplotlib, Joblib)  
@@ -83,7 +83,7 @@ ESTADO DA ARTE E APLICAÇÕES INDUSTRIAIS DE TRANSDUTORES INTELIGENTES BASEADOS 
 FAMÍLIA DE NORMAS IEEE 1451: UM ESTUDO DE LEVANTAMENTO (SURVEY)
 ========================================================================================
 Autor: Vinicius Henrique do Carmo Oliveira (Matrícula: 22.1.1037)
-Curso / Instituição: Engenharia de Controle e Automação — UFOP (Disciplina CAT 168)
+Curso / Instituição: Engenharia de Controle e Automação — UFOP (CAT 168 – Interfaceamento de Sistemas)
 E-mail: vinicius.carmo@aluno.ufop.edu.br
 Template de Referência: IEEE Conference Template A4 (conference-template-a4.docx)
 ========================================================================================
@@ -174,7 +174,7 @@ SENSORES VIRTUAIS (SOFT SENSORS) BASEADOS EM INTELIGÊNCIA COMPUTACIONAL PARA PR
 INDUSTRIAIS CONTÍNUOS: UM LEVANTAMENTO DAS ABORDAGENS DE 2015 A 2025
 ========================================================================================
 Autor: Vinicius Henrique do Carmo Oliveira (Matrícula: 22.1.1037)
-Curso / Instituição: Engenharia de Controle e Automação — UFOP (Disciplina CAT 168)
+Curso / Instituição: Engenharia de Controle e Automação — UFOP (CAT 168 – Interfaceamento de Sistemas)
 E-mail: vinicius.carmo@aluno.ufop.edu.br
 Template de Referência: IEEE Conference Template A4 (conference-template-a4.docx)
 ========================================================================================
@@ -255,7 +255,7 @@ Os cinco estudos analisados demonstram a maturidade prática dos *Soft Sensors* 
 
 ## Questão 5: Sensor Virtual Regressor de Posição com Células Ópticas (LDRs) (0,5 pto)
 
-> *Reaproveitamento integral e aprofundamento metrológico da solução desenvolvida em `exercicio_ldrs.py` e `RELATORIO_TECNICO.md`.*
+> *Reaproveitamento integral e aprofundamento metrológico da solução desenvolvida em `exercicio_ldrs.py` e `RELATORIO_TECNICO.pdf`.*
 
 ### 5.1. Formulação do Problema Físico e Caracterização Metrológica
 O sistema experimental consiste em uma esfera metálica suspensa ao longo de uma calha vertical entre uma fonte uniforme de luz e dois sensores ópticos (LDRs / células solares). À medida que a posição vertical da esfera ($y$) se desloca, a sombra projetada sobre cada célula é modulada geometricamente de forma complementar e não linear, gerando as tensões elétricas contínuas $v_1$ e $v_2$ (em volts).

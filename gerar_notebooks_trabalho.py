@@ -22,7 +22,7 @@ nb_trafos = nbf.v4.new_notebook()
 nb_trafos.cells = [
     nbf.v4.new_markdown_cell(
 """# CAT 168 – Exercício 6: Classificação de Pureza de Óleo com PMC
-**Disciplina:** Interfaceamento / Redes Neurais Artificiais  
+**Disciplina:** CAT 168 – Interfaceamento de Sistemas  
 **Problema:** Classificação automática de pureza de óleo em destilação fracionada de petróleo  
 **Classes:** $C_1$ (óleo com impurezas, rótulo $-1.0$) e $C_2$ (óleo puro, rótulo $+1.0$)  
 **Entradas:** Grandezas físico-químicas $x_1, x_2, x_3$  
@@ -200,7 +200,7 @@ nb_carga = nbf.v4.new_notebook()
 nb_carga.cells = [
     nbf.v4.new_markdown_cell(
 """# CAT 168 – Exercício 7: Previsor Neural de Carga Elétrica
-**Disciplina:** Interfaceamento / Redes Neurais Artificiais  
+**Disciplina:** CAT 168 – Interfaceamento de Sistemas  
 **Problema:** Previsão horária de Potência Ativa (PA em MW) de concessionária de energia do RJ  
 **Entradas:** Lags autorregressivos temporais $PA(k-1), PA(k-2), PA(k-24)$  
 **Horizonte:** Previsões recursivas multi-passo de 1 a 24 passos à frente (1 a 24 horas à frente)  
